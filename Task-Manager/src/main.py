@@ -4,7 +4,7 @@ import tkinter as tk
 
 try:
     from .task_manager import TaskManager
-except ImportError:  # Support ``python src/main.py``.
+except ImportError:
     from task_manager import TaskManager
 
 
