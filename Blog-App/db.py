@@ -6,6 +6,9 @@ import pymysql
 from werkzeug.security import generate_password_hash
 
 
+USERNAME_MAX_LENGTH = 64
+
+
 class Database:
     def connect(self):
         return pymysql.connect(
@@ -30,7 +33,7 @@ class Database:
                 )
                 return cursor.fetchone()
 
-    def add_user(self, username, password):
+    def create_user(self, username, password):
         password_hash = generate_password_hash(password)
         with closing(self.connect()) as connection:
             with connection.cursor() as cursor:
@@ -40,18 +43,20 @@ class Database:
                 )
             connection.commit()
 
+    add_user = create_user
+
 
 if __name__ == "__main__":
     username = input("Имя тестового пользователя: ").strip()
-    if not 1 <= len(username) <= 64:
-        raise SystemExit("Введите имя длиной от 1 до 64 символов.")
+    if not 1 <= len(username) <= USERNAME_MAX_LENGTH:
+        raise SystemExit(f"Введите имя длиной от 1 до {USERNAME_MAX_LENGTH} символов.")
 
     password = getpass("Пароль: ")
     if not password.strip() or password != getpass("Повторите пароль: "):
         raise SystemExit("Пароль пуст или пароли не совпадают.")
 
     try:
-        Database().add_user(username, password)
+        Database().create_user(username, password)
     except (pymysql.MySQLError, KeyError, ValueError) as error:
         raise SystemExit(f"Не удалось добавить пользователя: {error}") from None
 
