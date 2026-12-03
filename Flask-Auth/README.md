@@ -1,11 +1,11 @@
-# Blog-App
+# Flask-Auth
 
 Учебное приложение на Flask с регистрацией и входом через MySQL. При регистрации приложение сохраняет хеш пароля, запоминает имя пользователя в сессии и открывает профиль. При входе приложение сверяет введённый пароль с сохранённым хешем.
 
 ## 1. Подключись к базе в MySQL Workbench
 
 1. Открой подключение к локальному MySQL. Если подключения ещё нет, нажми **+** рядом с **MySQL Connections**, выбери **Standard (TCP/IP)**, укажи адрес, порт и имя пользователя MySQL. Нажми **Test Connection** и введи пароль. Обычно локальный адрес — `127.0.0.1`, порт — `3306`. Сверь их со своим подключением. [Настройки подключения в MySQL Workbench](https://dev.mysql.com/doc/workbench/en/wb-mysql-connections-methods-standard.html)
-2. Если `flask_auth → Tables → users` уже есть в списке **Schemas**, переходи к настройке подключения. При первой настройке через **File → Run SQL Script** выбери `Blog-App/schema.sql` и запусти скрипт под учётной записью с правом создавать базу и таблицу. Обнови список **Schemas** и проверь, что появилась таблица. [Выполнение SQL-скриптов в MySQL Workbench](https://dev.mysql.com/doc/workbench/en/wb-what-is-new-62.html)
+2. Если `flask_auth → Tables → users` уже есть в списке **Schemas**, переходи к настройке подключения. При первой настройке через **File → Run SQL Script** выбери `Flask-Auth/schema.sql` и запусти скрипт под учётной записью с правом создавать базу и таблицу. Обнови список **Schemas** и проверь, что появилась таблица. [Выполнение SQL-скриптов в MySQL Workbench](https://dev.mysql.com/doc/workbench/en/wb-what-is-new-62.html)
 3. Выбери учётную запись MySQL для Python. Ей нужны права `SELECT` на `flask_auth.users` для входа и `INSERT` для регистрации. Если у аккаунта этих прав нет, попроси администратора MySQL их выдать.
 
 ## 2. Настрой подключение
@@ -13,7 +13,7 @@
 Открой PowerShell в корне `Python_Learning_Cours`. Выполни команды в одном окне. Подставь адрес и порт из Workbench, если они отличаются.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r .\Blog-App\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r .\Flask-Auth\requirements.txt
 $env:BLOG_DB_HOST = '127.0.0.1'
 $env:BLOG_DB_PORT = '3306'
 $env:BLOG_DB_NAME = 'flask_auth'
@@ -27,10 +27,10 @@ $env:BLOG_SECRET_KEY = & .\.venv\Scripts\python.exe -c "import secrets; print(se
 ## 3. Запусти Flask
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m flask --app Blog-App/app.py run
+.\.venv\Scripts\python.exe -B -m flask --app Flask-Auth/app.py run
 ```
 
-Открой `http://127.0.0.1:5000/`. На форме входа нажми **Зарегистрироваться**. Введи новое имя длиной от 1 до 64 символов и пароль для Blog-App. Именем и паролем MySQL пользуется Python для подключения к серверу. После регистрации откроется `/profile` с приветствием.
+Открой `http://127.0.0.1:5000/`. На форме входа нажми **Зарегистрироваться**. Введи новое имя длиной от 1 до 64 символов и пароль для приложения. Именем и паролем MySQL пользуется Python для подключения к серверу. После регистрации откроется `/profile` с приветствием.
 
 ## 4. Проверь регистрацию и вход
 
@@ -44,7 +44,7 @@ $env:BLOG_SECRET_KEY = & .\.venv\Scripts\python.exe -c "import secrets; print(se
 ## Добавление тестового пользователя из PowerShell
 
 ```powershell
-.\.venv\Scripts\python.exe -B .\Blog-App\db.py
+.\.venv\Scripts\python.exe -B .\Flask-Auth\db.py
 ```
 
-Введи свободное имя, например `alice`, затем дважды введи новый пароль для Blog-App. Скрипт скрывает ввод пароля и использует тот же метод сохранения пользователя, что и регистрация в браузере.
+Введи свободное имя, например `alice`, затем дважды введи новый пароль для приложения. Скрипт скрывает ввод пароля и использует тот же метод сохранения пользователя, что и регистрация в браузере.
