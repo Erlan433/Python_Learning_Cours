@@ -25,3 +25,9 @@ CREATE TABLE post_tags(
     post_id INTEGER NOT NULL,
     tag_id INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS likes (
+    post_id INTEGER NOT NULL REFERENCES post (id),
+    user_id INTEGER NOT NULL REFERENCES user (id),
+    PRIMARY KEY (post_id, user_id)
+);

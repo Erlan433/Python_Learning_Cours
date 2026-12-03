@@ -1,27 +1,53 @@
 {% extends 'base.html' %}
 
 {% block header %}
-  <h1>{% block title %}Posts{% endblock %}</h1>
+  <h1>{% block title %}{{ author['username'] if author else 'Posts' }}{% endblock %}</h1>
   {% if g.user %}
     <a class="action" href="{{ url_for('blog.create') }}">New</a>
   {% endif %}
 {% endblock %}
 
 {% block content %}
-  <p>Total posts: {{ posts|length }}</p>
+  <form method="get" class="post-filters">
+    <label for="q">Поиск по заголовку</label>
+    <input type="search" name="q" id="q" value="{{ query }}">
+    <label for="sort">Сортировка</label>
+    <select name="sort" id="sort">
+      <option value="new"{% if sort == 'new' %} selected{% endif %}>Сначала новые</option>
+      <option value="old"{% if sort == 'old' %} selected{% endif %}>Сначала старые</option>
+    </select>
+    <button type="submit">Применить</button>
+  </form>
+  <p>{{ 'Найдено публикаций' if query else 'Total posts' }}: {{ posts|length }}</p>
   {% for post in posts %}
     <article class="post">
       <header>
         <div>
           <h1>{{ post['title'] }}</h1>
-          <div class="about" id="post-name" >by {{ post['username'] }} on {{ post['created'].strftime('%Y-%m-%d') }}</div>
+          <div class="about">
+            by <a href="{{ url_for('blog.user_profile', username=post['username']) }}">{{ post['username'] }}</a>
+            on {{ post['created'].strftime('%Y-%m-%d') }}
+          </div>
         </div>
-        {% if g.user['id'] == post['author_id'] %}
+        {% if g.user and g.user['id'] == post['author_id'] %}
           <a class="action" id="edit" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
         {% endif %}
       </header>
+      {% for tag in tags_by_post.get(post['id'], ()) %}
+        <span class="tag">{{ tag }}</span>
+      {% endfor %}
       <p class="body">{{ post['body'] }}</p>
-      <p>{{ tags }}</p>
+      <div class="post-actions">
+        <form method="post" action="{{ url_for('blog.like', id=post['id']) }}">
+          <button type="submit"{% if not g.user %} disabled{% endif %}>Нравится</button>
+        </form>
+        <span>Лайков: {{ post['like_count'] }}</span>
+        {% if g.user and g.user['id'] == post['author_id'] %}
+          <form method="post" action="{{ url_for('blog.delete', id=post['id']) }}">
+            <button type="submit" onclick="return confirm('Are you sure?');">Удалить</button>
+          </form>
+        {% endif %}
+      </div>
     </article>
     {% if not loop.last %}
       <hr>
