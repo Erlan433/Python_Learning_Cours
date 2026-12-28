@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Предметы пользователя</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>{{ user.name }}</h1>
+    <h2>Предметы</h2>
+    <ul>
+      {% for item in user.items %}
+        <li>{{ item.name }} — {{ "%.2f"|format(item.price) }} ₽</li>
+      {% endfor %}
+    </ul>
+  </main>
+</body>
+</html>

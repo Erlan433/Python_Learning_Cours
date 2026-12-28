@@ -25,6 +25,11 @@ class Item(BaseModel):
     price: FiniteFloat
 
 
+class User(BaseModel):
+    name: str
+    items: list[Item]
+
+
 class StoredItem(Item):
     id: int
 
@@ -42,6 +47,21 @@ def find_item(item_id: int) -> StoredItem:
 @app.get("/")
 def read_root():
     return {"message": "Hello World"}
+
+
+@app.get("/user", response_class=HTMLResponse)
+def user_page(request: Request):
+    user = User(
+        name="Анна",
+        items=[
+            Item(name="Блокнот", price=249.90),
+            Item(name="Карандаш", price=45.00),
+            Item(name="Пенал", price=399.50),
+        ],
+    )
+    return templates.TemplateResponse(
+        request=request, name="user.html", context={"user": user}
+    )
 
 
 @app.get("/items/")
