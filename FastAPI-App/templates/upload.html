@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Загрузка изображения</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Загрузка изображения</h1>
+    <form action="{{ url_for('upload_image') }}" method="post" enctype="multipart/form-data">
+      <label for="file">Выберите PNG или JPG размером до 5 МБ</label>
+      <input id="file" name="file" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
+      <button type="submit">Загрузить</button>
+    </form>
+    {% if filename %}
+      <p class="success" role="status">Изображение сохранено под именем <code>{{ filename }}</code>.</p>
+    {% endif %}
+    {% if error %}
+      <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <p><a href="{{ url_for('swagger_ui_html') }}">Документация API</a></p>
+  </main>
+</body>
+</html>
