@@ -10,8 +10,15 @@
     <input name="title" id="title" value="{{ request.form['title'] }}" required>
     <label for="body">Body</label>
     <textarea name="body" id="body">{{ request.form['body'] }}</textarea>
-    <label for="tags">Tags</label>
-    <input name="tags" id="tags" value="{{ request.form['tags'] }}" >
+    <fieldset class="tag-options">
+      <legend>Tags</legend>
+      {% for tag in tags %}
+        <label>
+          <input type="checkbox" name="tags" value="{{ tag['id'] }}"{% if tag['id']|string in selected_tags %} checked{% endif %}>
+          {{ tag['title'] }}
+        </label>
+      {% endfor %}
+    </fieldset>
     <input type="submit" value="Save">
   </form>
 {% endblock %}

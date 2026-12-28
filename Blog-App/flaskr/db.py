@@ -8,6 +8,9 @@ from flask import current_app, g
 from flask.cli import with_appcontext
 
 
+DEFAULT_TAGS = ('Python', 'Flask', 'SQLite', 'Web')
+
+
 def get_db():
     if 'db' not in g:
         g.db = sqlite3.connect(
@@ -28,6 +31,16 @@ def init_db():
     db = get_db()
     with current_app.open_resource('schema.sql') as f:
         db.executescript(f.read().decode('utf8'))
+    add_default_tags(db)
+
+
+def add_default_tags(db):
+    with db:
+        db.executemany(
+            'INSERT INTO tags (title)'
+            ' SELECT ? WHERE NOT EXISTS (SELECT 1 FROM tags WHERE title = ?)',
+            [(title, title) for title in DEFAULT_TAGS]
+        )
 
 
 @click.command('init-db')
@@ -36,6 +49,17 @@ def init_db_command():
     """Очистить данные и создать таблицы заново."""
     init_db()
     click.echo('Initialized the database.')
+
+
+@click.command('add-tags')
+@with_appcontext
+def add_tags_command():
+    """Добавить недостающие готовые теги."""
+    path = Path(current_app.config['DATABASE'])
+    if not path.is_file():
+        raise click.ClickException(f'Файл базы не найден: {path}')
+    add_default_tags(get_db())
+    click.echo('Список готовых тегов заполнен.')
 
 
 @click.command('add-likes')
@@ -91,3 +115,4 @@ def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
     app.cli.add_command(add_likes_command)
+    app.cli.add_command(add_tags_command)

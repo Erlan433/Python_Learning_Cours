@@ -56,6 +56,12 @@ def render_posts(author=None):
 @bp.route('/create', methods=('GET', 'POST'))
 @login_required
 def create():
+    db = get_db()
+    tags = db.execute(
+        'SELECT MIN(id) AS id, title FROM tags GROUP BY title ORDER BY title'
+    ).fetchall()
+    selected_tags = set(request.form.getlist('tags'))
+
     if request.method == 'POST':
         title = request.form.get('title', '')
         error = None
@@ -67,10 +73,6 @@ def create():
             flash(error, 'error')
         else:
             body = request.form['body']
-            tag_titles = request.form.get('tags', '').split(',')
-            requested_tags = {title.strip() for title in tag_titles}
-            requested_tags.discard('')
-            db = get_db()
             try:
                 new_post = db.execute(
                     'INSERT INTO post (title, body, author_id)'
@@ -78,11 +80,13 @@ def create():
                     (title, body, g.user['id'])
                 )
                 post_id = new_post.lastrowid
-                if requested_tags:
-                    all_tags = db.execute('SELECT MIN(id) AS id, title FROM tags GROUP BY title')
+                if selected_tags:
                     db.executemany(
                         'INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)',
-                        [(post_id, tag['id']) for tag in all_tags if tag['title'] in requested_tags]
+                        [
+                            (post_id, tag['id']) for tag in tags
+                            if str(tag['id']) in selected_tags
+                        ]
                     )
 
                 db.commit()
@@ -93,7 +97,7 @@ def create():
 
             return redirect(url_for('blog.index'))
 
-    return render_template('blog/create.html')
+    return render_template('blog/create.html', tags=tags, selected_tags=selected_tags)
 
 def get_post(id, check_author=True):
     post = get_db().execute(
